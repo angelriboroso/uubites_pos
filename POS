@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>U/U Bites &amp; Delights — POS</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#2A9D8F;--tl:#E0F5F3;--tm:#B2E4DF;
+  --red:#D93A1A;--rl:#FDECEA;
+  --yellow:#F4C430;--yl:#FFFBE6;--yd:#C9960A;
+  --bg:#F8FFFE;--white:#fff;
+  --txt:#1A3533;--tm2:#3D6663;--ts:#7AA8A4;
+  --bdr:#C5E8E4;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:'Nunito',sans-serif;background:var(--bg);color:var(--txt);touch-action:manipulation;overflow:hidden}
+
+/* ── HEADER ── */
+.hdr{position:fixed;top:0;left:0;right:0;z-index:50;height:50px;background:var(--teal);display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-shadow:0 2px 8px rgba(42,157,143,.3)}
+.hdr-logo{font-family:'Bangers',cursive;font-size:18px;color:#fff;letter-spacing:3px;line-height:1}
+.hdr-logo small{font-family:'Fredoka One',cursive;font-size:10px;color:var(--yellow);letter-spacing:1px;display:block}
+.hdr-clock{font-family:'Fredoka One',cursive;font-size:13px;color:#fff;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:16px}
+
+/* ── DESKTOP: side by side ── */
+.app{position:fixed;top:50px;left:0;right:0;bottom:0;display:flex}
+.menu-col{flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:2px solid var(--bdr)}
+.order-col{width:400px;flex-shrink:0;display:flex;flex-direction:column;overflow:hidden;background:var(--white)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:5px;padding:7px 10px;background:var(--white);border-bottom:2px solid var(--bdr);overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-family:'Fredoka One',cursive;font-size:11px;padding:5px 11px;border-radius:20px;border:2px solid var(--bdr);background:var(--white);color:var(--tm2);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:.15s}
+.tab:active,.tab:hover{border-color:var(--teal);color:var(--teal)}
+.tab.active{background:var(--red);border-color:var(--red);color:#fff}
+.tab.teal-tab{background:var(--teal);border-color:var(--teal);color:#fff}
+.tab.red-tab{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ── MENU SCROLL ── */
+.menu-scroll{flex:1;overflow-y:auto;padding:8px 10px 80px;-webkit-overflow-scrolling:touch}
+.menu-scroll::-webkit-scrollbar{width:4px}
+.menu-scroll::-webkit-scrollbar-thumb{background:var(--tm);border-radius:2px}
+.sec-title{font-family:'Bangers',cursive;font-size:20px;color:var(--teal);letter-spacing:2px;margin:8px 0 7px;padding-bottom:4px;border-bottom:2px solid var(--yellow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:7px;margin-bottom:12px}
+.card{background:var(--white);border:2px solid var(--bdr);border-radius:12px;padding:10px;cursor:pointer;transition:.15s;user-select:none;-webkit-user-select:none}
+.card:active{border-color:var(--teal);transform:scale(.97)}
+.card:hover{border-color:var(--teal);box-shadow:0 4px 12px rgba(42,157,143,.12)}
+.card-emo{font-size:22px;display:block;margin-bottom:3px}
+.card-name{font-family:'Fredoka One',cursive;font-size:12px;color:var(--txt);line-height:1.2;margin-bottom:2px}
+.card-desc{font-size:9px;color:var(--ts);margin-bottom:6px;line-height:1.3}
+.card-price{background:var(--yellow);border:2px solid var(--yd);border-radius:16px;padding:2px 9px;font-family:'Bangers',cursive;font-size:14px;color:var(--txt);display:inline-block}
+
+/* ── ORDER PANEL ── */
+.order-hdr{padding:10px 14px 8px;border-bottom:2px solid var(--bdr);display:flex;justify-content:space-between;align-items:center;background:var(--tl);flex-shrink:0}
+.order-title{font-family:'Bangers',cursive;font-size:20px;color:var(--teal);letter-spacing:2px}
+.order-num{font-size:10px;color:var(--ts);font-weight:700}
+.btn-clear{background:var(--white);border:2px solid var(--red);color:var(--red);font-size:12px;font-weight:700;padding:5px 12px;border-radius:8px;cursor:pointer;font-family:'Fredoka One',cursive;transition:.15s}
+.btn-clear:active,.btn-clear:hover{background:var(--red);color:#fff}
+
+.order-list{flex:1;overflow-y:auto;padding:6px 14px;-webkit-overflow-scrolling:touch;min-height:0}
+.order-list::-webkit-scrollbar{width:3px}
+.order-list::-webkit-scrollbar-thumb{background:var(--tm);border-radius:2px}
+.empty{text-align:center;color:var(--ts);margin-top:30px;font-size:13px}
+.empty-ico{font-size:38px;display:block;margin-bottom:6px;opacity:.35}
+
+.o-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1.5px solid var(--tl)}
+.o-name{flex:1;font-size:13px;font-weight:700;color:var(--txt);line-height:1.3}
+.o-name small{display:block;font-size:10px;color:var(--teal);font-weight:600;margin-top:1px}
+.qty-wrap{display:flex;align-items:center;gap:5px}
+.q-btn{width:28px;height:28px;border-radius:7px;border:none;font-size:16px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.q-btn.minus{background:var(--rl);color:var(--red)}
+.q-btn.plus{background:var(--tl);color:var(--teal)}
+.q-btn.minus:active{background:var(--red);color:#fff}
+.q-btn.plus:active{background:var(--teal);color:#fff}
+.q-num{font-family:'Bangers',cursive;font-size:18px;color:var(--txt);min-width:22px;text-align:center}
+.o-total{font-family:'Bangers',cursive;font-size:16px;color:var(--red);min-width:60px;text-align:right}
+
+/* ── TOTALS ── */
+.totals-box{padding:8px 14px 6px;border-top:2px solid var(--bdr);background:var(--tl);flex-shrink:0}
+.t-row{display:flex;justify-content:space-between;font-size:12px;color:var(--tm2);font-weight:600;margin-bottom:2px}
+.t-row.grand{font-family:'Bangers',cursive;font-size:28px;color:var(--red);margin-top:5px;padding-top:5px;border-top:2px solid var(--bdr)}
+
+/* ── PAYMENT ── */
+.pay-box{padding:8px 14px 12px;background:var(--white);border-top:2px solid var(--bdr);flex-shrink:0}
+.pay-lbl{font-size:10px;font-weight:800;color:var(--ts);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.pay-methods{display:flex;gap:5px;margin-bottom:7px;flex-wrap:wrap}
+.pay-btn{font-family:'Fredoka One',cursive;font-size:11px;padding:5px 11px;border-radius:16px;border:2px solid var(--bdr);background:var(--white);color:var(--tm2);cursor:pointer;transition:.15s}
+.pay-btn.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.cash-row{display:flex;gap:7px;align-items:center;margin-bottom:5px}
+.cash-row label{font-size:12px;color:var(--tm2);white-space:nowrap;font-weight:700}
+.cash-in{flex:1;background:var(--tl);border:2px solid var(--tm);border-radius:9px;color:var(--txt);font-family:'Bangers',cursive;font-size:22px;padding:5px 10px;outline:none;width:100%;transition:.2s}
+.cash-in:focus{border-color:var(--teal);background:var(--white)}
+.qc-row{display:flex;gap:4px;margin-bottom:5px;flex-wrap:wrap}
+.qc{background:var(--yl);border:2px solid var(--yellow);color:var(--yd);font-family:'Fredoka One',cursive;font-size:11px;padding:4px 8px;border-radius:7px;cursor:pointer;font-weight:700}
+.qc:active{background:var(--yellow)}
+.chg-box{background:var(--tl);border:2px solid var(--tm);border-radius:10px;padding:6px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.chg-lbl{font-size:11px;color:var(--teal);font-weight:700}
+.chg-val{font-family:'Bangers',cursive;font-size:24px;color:var(--teal)}
+.chg-val.neg{color:var(--red)}
+.dig-note{background:var(--tl);border:2px solid var(--tm);border-radius:10px;padding:9px 12px;margin-bottom:7px;font-size:12px;color:var(--teal);text-align:center;line-height:1.5}
+.dig-note strong{font-family:'Fredoka One',cursive;font-size:13px;display:block;color:var(--txt);margin-bottom:1px}
+.hidden{display:none}
+.btn-charge{width:100%;background:var(--red);border:none;border-radius:12px;color:#fff;font-family:'Bangers',cursive;font-size:20px;letter-spacing:2px;padding:12px;cursor:pointer;transition:.2s;box-shadow:0 3px 10px rgba(217,58,26,.3)}
+.btn-charge:active{background:#B82D10;transform:scale(.98)}
+.btn-charge:disabled{opacity:.35;cursor:not-allowed}
+
+/* ── MOBILE ORDER DRAWER ── */
+.mob-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:var(--red);color:#fff;padding:14px 18px;font-family:'Bangers',cursive;font-size:20px;letter-spacing:2px;cursor:pointer;box-shadow:0 -4px 16px rgba(217,58,26,.35);align-items:center;justify-content:space-between}
+.mob-bar-r{display:flex;align-items:center;gap:10px}
+.mob-cnt{background:#fff;color:var(--red);border-radius:10px;padding:1px 8px;font-size:14px}
+.mob-tot{font-size:18px;opacity:.9}
+
+.drawer-bg{display:none;position:fixed;inset:0;background:rgba(26,53,51,.55);z-index:200;backdrop-filter:blur(2px)}
+.drawer-bg.show{display:block}
+.drawer{position:fixed;bottom:0;left:0;right:0;z-index:201;background:var(--white);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);display:flex;flex-direction:column;max-height:88vh;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.drawer.open{transform:translateY(0)}
+.drawer-handle{width:36px;height:4px;background:var(--bdr);border-radius:2px;margin:8px auto 3px;flex-shrink:0}
+.drawer-hdr{display:flex;justify-content:space-between;align-items:center;padding:4px 14px 8px;border-bottom:2px solid var(--bdr);flex-shrink:0}
+.drawer-title{font-family:'Bangers',cursive;font-size:20px;color:var(--teal);letter-spacing:2px}
+.drawer-num{font-size:10px;color:var(--ts);font-weight:700}
+.drawer-btns{display:flex;gap:7px;align-items:center}
+.btn-done{background:var(--tl);border:2px solid var(--tm);color:var(--teal);border-radius:8px;padding:4px 12px;font-family:'Fredoka One',cursive;font-size:12px;cursor:pointer}
+
+/* ── MODALS ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(26,53,51,.6);z-index:300;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(3px)}
+.overlay.show{display:flex}
+
+/* RECEIPT */
+.rcpt-wrap{background:var(--white);border-radius:16px;padding:20px;width:100%;max-width:300px;max-height:88vh;overflow-y:auto;font-family:'Courier New',monospace;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.rcpt-top{text-align:center;border-bottom:2px dashed var(--bdr);padding-bottom:10px;margin-bottom:10px}
+.rcpt-logo{font-family:'Bangers',cursive;font-size:26px;color:var(--teal);letter-spacing:4px}
+.rcpt-brand{font-family:'Fredoka One',cursive;font-size:11px;color:var(--tm2);letter-spacing:2px}
+.rcpt-sub{font-size:9px;color:#aaa;margin-top:1px}
+.rcpt-row{display:flex;justify-content:space-between;font-size:11px;color:#444;margin-bottom:3px}
+.rcpt-div{border:none;border-top:1px dashed #ddd;margin:7px 0}
+.rcpt-total{display:flex;justify-content:space-between;font-size:14px;font-weight:900;color:var(--txt);margin-bottom:3px}
+.rcpt-change{display:flex;justify-content:space-between;font-size:12px;color:var(--teal);font-weight:700}
+.rcpt-foot{text-align:center;margin-top:10px;padding-top:9px;border-top:2px dashed #ddd;font-size:9px;color:#bbb;line-height:1.7}
+.rcpt-acts{display:flex;gap:7px;margin-top:10px}
+.rcpt-btn{flex:1;padding:9px;border-radius:10px;border:2px solid;font-family:'Fredoka One',cursive;font-size:12px;cursor:pointer}
+.rcpt-btn.rp{background:var(--teal);border-color:var(--teal);color:#fff}
+.rcpt-btn.rn{background:var(--red);border-color:var(--red);color:#fff}
+
+/* SALES / EOD */
+.modal-box{background:var(--white);border-radius:16px;padding:16px;width:100%;max-width:740px;max-height:88vh;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.modal-box::-webkit-scrollbar{width:3px}
+.modal-box::-webkit-scrollbar-thumb{background:var(--tm);border-radius:2px}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--bdr)}
+.modal-title{font-family:'Bangers',cursive;font-size:20px;color:var(--teal);letter-spacing:2px}
+.m-close{background:var(--rl);border:2px solid var(--red);color:var(--red);border-radius:8px;padding:4px 10px;font-family:'Fredoka One',cursive;font-size:12px;cursor:pointer}
+.m-close:active{background:var(--red);color:#fff}
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.sum-card{background:var(--tl);border:2px solid var(--tm);border-radius:10px;padding:9px;text-align:center}
+.sum-lbl{font-size:9px;color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.sum-val{font-family:'Bangers',cursive;font-size:20px;color:var(--red)}
+.stbl{width:100%;border-collapse:collapse;font-size:11px}
+.stbl th{background:var(--teal);color:#fff;font-family:'Fredoka One',cursive;font-size:11px;padding:6px 7px;text-align:left}
+.stbl td{padding:6px 7px;border-bottom:1.5px solid var(--tl);vertical-align:top}
+.stbl tr:hover td{background:var(--tl)}
+.no-data{text-align:center;color:#bbb;padding:22px;font-style:italic}
+.act-btn{font-family:'Fredoka One',cursive;font-size:12px;padding:6px 13px;border-radius:8px;border:2px solid;cursor:pointer;margin-right:7px;margin-bottom:8px}
+.act-btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.act-btn.r-out{background:var(--white);border-color:var(--red);color:var(--red)}
+.act-btn.r-out:active{background:var(--red);color:#fff}
+.pay-badge{display:inline-block;background:var(--tl);color:var(--teal);font-family:'Fredoka One',cursive;font-size:9px;padding:1px 6px;border-radius:8px;border:1px solid var(--tm)}
+
+.eod-wrap{background:var(--white);border-radius:16px;padding:20px;width:100%;max-width:620px;max-height:90vh;overflow-y:auto;font-family:'Courier New',monospace;box-shadow:0 16px 40px rgba(0,0,0,.25)}
+.eod-wrap::-webkit-scrollbar{width:3px}
+.eod-wrap::-webkit-scrollbar-thumb{background:var(--tm);border-radius:2px}
+.eod-hdr{text-align:center;border-bottom:3px double var(--teal);padding-bottom:12px;margin-bottom:12px}
+.eod-logo{font-family:'Bangers',cursive;font-size:26px;color:var(--teal);letter-spacing:4px}
+.eod-sub{font-family:'Bangers',cursive;font-size:14px;color:var(--txt);letter-spacing:3px;margin:1px 0}
+.eod-dt{font-size:10px;color:#888;margin-top:3px}
+.eod-kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:12px}
+.eod-kc{background:var(--tl);border:2px solid var(--tm);border-radius:9px;padding:7px;text-align:center}
+.eod-kl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--teal);font-family:'Nunito',sans-serif}
+.eod-kv{font-family:'Bangers',cursive;font-size:18px;color:var(--red)}
+.eod-sec{font-family:'Bangers',cursive;font-size:13px;letter-spacing:2px;color:var(--teal);border-bottom:1.5px solid var(--yellow);padding-bottom:3px;margin-bottom:7px;margin-top:12px}
+.etbl{width:100%;border-collapse:collapse;font-size:10px;margin-bottom:3px}
+.etbl th{background:var(--teal);color:#fff;padding:5px 7px;text-align:left;font-family:'Fredoka One',cursive;font-size:10px}
+.etbl td{padding:4px 7px;border-bottom:1px dashed #e0f5f3;vertical-align:middle}
+.etbl .tr td{border-top:2px solid var(--teal);border-bottom:2px solid var(--teal);background:var(--tl);font-weight:900}
+.eod-ftr{text-align:center;font-size:9px;color:#bbb;border-top:3px double var(--teal);padding-top:8px;margin-top:10px;line-height:1.8}
+.eod-acts{display:flex;gap:8px;margin-top:10px}
+.eod-btn{flex:1;padding:9px;border-radius:10px;border:2px solid;font-family:'Fredoka One',cursive;font-size:13px;cursor:pointer}
+.eod-btn.ep{background:var(--teal);border-color:var(--teal);color:#fff}
+.eod-btn.ec{background:var(--white);border-color:var(--bdr);color:var(--tm2)}
+.top1{color:var(--red);font-weight:900}
+
+/* TOAST */
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--teal);color:#fff;font-family:'Fredoka One',cursive;font-size:13px;padding:8px 18px;border-radius:24px;box-shadow:0 4px 12px rgba(42,157,143,.4);opacity:0;transition:.3s;z-index:500;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* PRINT RECEIPT AREA */
+#pra{display:none;font-family:'Courier New',monospace;width:80mm;margin:0 auto;padding:4mm;font-size:11px;line-height:1.5;color:#000}
+#pra .pl{text-align:center;font-size:22px;font-weight:900;letter-spacing:4px;font-family:sans-serif;display:block}
+#pra .pb{text-align:center;font-size:10px;letter-spacing:2px;display:block;margin-bottom:2px}
+#pra .ps{text-align:center;font-size:9px;color:#555;display:block;margin-bottom:4px}
+#pra .pd{border:none;border-top:1px dashed #999;margin:5px 0;display:block}
+#pra .pr{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+#pra .pt{display:flex;justify-content:space-between;font-size:13px;font-weight:900;border-top:1px solid #000;border-bottom:1px solid #000;padding:3px 0;margin:5px 0}
+#pra .pp{display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px}
+#pra .pf{text-align:center;font-size:9px;color:#777;border-top:1px dashed #999;padding-top:6px;margin-top:6px;display:block;line-height:1.8}
+
+/* ── RESPONSIVE ── */
+/* Large tablet landscape (861–1100px): narrower order col */
+@media(max-width:1100px) and (min-width:861px){
+  .order-col{width:300px}
+  .t-row.grand{font-size:22px}
+  .card-name{font-size:11px}
+}
+
+/* Tablet portrait + small tablet + mobile (≤860px): menu full width, drawer for order */
+@media(max-width:860px){
+  .order-col{display:none}
+  .mob-bar{display:flex}
+  .menu-scroll{padding-bottom:75px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+  .toast{bottom:85px}
+  /* Bigger cards on tablet */
+  .card{padding:13px}
+  .card-emo{font-size:26px}
+  .card-name{font-size:14px}
+  .card-desc{font-size:11px}
+  .card-price{font-size:16px}
+  .sec-title{font-size:22px}
+  /* Bigger drawer content on tablet */
+  .o-row{padding:12px 0}
+  .o-name{font-size:15px}
+  .o-name small{font-size:12px}
+  .q-btn{width:34px;height:34px;font-size:18px}
+  .q-num{font-size:20px}
+  .o-total{font-size:18px}
+  .t-row.grand{font-size:28px}
+  .chg-val{font-size:26px}
+  .btn-charge{font-size:22px;padding:15px}
+  .pay-btn{font-size:13px;padding:8px 15px}
+  /* Drawer height on tablet */
+  .drawer{max-height:85vh}
+}
+
+/* Phone only (≤480px): tighter grid */
+@media(max-width:480px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  .card{padding:10px}
+  .card-emo{font-size:22px}
+  .card-name{font-size:12px}
+  .card-desc{font-size:10px}
+  .hdr-logo{font-size:15px}
+  .tab{font-size:11px;padding:5px 10px}
+}
+
+/* PRINT */
+#pra{display:none}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  /* Receipt print */
+  body.pr-receipt .hdr,
+  body.pr-receipt .app,
+  body.pr-receipt .mob-bar,
+  body.pr-receipt .drawer-bg,
+  body.pr-receipt .drawer,
+  body.pr-receipt .overlay,
+  body.pr-receipt .toast{display:none!important}
+  body.pr-receipt #pra{display:block!important;width:80mm;margin:0 auto;padding:4mm}
+  /* EOD print */
+  body.pr-eod .hdr,
+  body.pr-eod .app,
+  body.pr-eod .mob-bar,
+  body.pr-eod .drawer-bg,
+  body.pr-eod .drawer,
+  body.pr-eod .toast{display:none!important}
+  body.pr-eod #eod-overlay{display:flex!important;position:static!important;background:none!important;padding:0!important}
+  body.pr-eod .eod-wrap{box-shadow:none!important;max-height:none!important;overflow:visible!important;width:100%!important;border-radius:0!important;border:none!important}
+  body.pr-eod .eod-acts{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="pra"></div>
+
+<div class="hdr">
+  <div class="hdr-logo">U/U BITES &amp; DELIGHTS<small>&#11088; Point of Sale &#11088;</small></div>
+  <div class="hdr-clock" id="clock">--:--</div>
+</div>
+
+<div class="app">
+  <!-- MENU COLUMN -->
+  <div class="menu-col">
+    <div class="tabs" id="tabs"></div>
+    <div class="menu-scroll" id="menu-area"></div>
+  </div>
+
+  <!-- ORDER COLUMN (desktop/tablet) -->
+  <div class="order-col" id="order-col">
+    <div class="order-hdr">
+      <div>
+        <div class="order-title">&#127789; ORDER <span id="cnt-d" style="background:var(--red);color:#fff;font-family:'Bangers',cursive;font-size:12px;border-radius:10px;padding:1px 7px;margin-left:5px">0</span></div>
+        <div class="order-num" id="onum-d">Order #001</div>
+      </div>
+      <button class="btn-clear" id="clear-d">&#10005; Clear</button>
+    </div>
+    <div class="order-list" id="list-d">
+      <div class="empty"><span class="empty-ico">&#127789;</span>Tap items to start</div>
+    </div>
+    <div class="totals-box">
+      <div class="t-row"><span>Items</span><span id="qty-d">0 pcs</span></div>
+      <div class="t-row grand"><span>TOTAL</span><span id="tot-d">P0.00</span></div>
+    </div>
+    <div class="pay-box" id="pay-d"></div>
+  </div>
+</div>
+
+<!-- MOBILE ORDER BAR -->
+<div class="mob-bar" id="mob-bar" onclick="openDrawer()">
+  <div class="mob-bar-r">
+    <span>&#127789; ORDER</span>
+    <span class="mob-cnt" id="mob-cnt">0</span>
+  </div>
+  <span class="mob-tot" id="mob-tot">P0.00</span>
+</div>
+
+<!-- DRAWER BACKDROP -->
+<div class="drawer-bg" id="draw-bg" onclick="closeDrawer()"></div>
+
+<!-- DRAWER (mobile order) -->
+<div class="drawer" id="drawer">
+  <div class="drawer-handle"></div>
+  <div class="drawer-hdr">
+    <div>
+      <div class="drawer-title">&#127789; ORDER <span id="cnt-m" style="background:var(--red);color:#fff;font-family:'Bangers',cursive;font-size:12px;border-radius:10px;padding:1px 7px;margin-left:5px">0</span></div>
+      <div class="drawer-num" id="onum-m">Order #001</div>
+    </div>
+    <div class="drawer-btns">
+      <button class="btn-clear" id="clear-m">&#10005; Clear</button>
+      <button class="btn-done" onclick="closeDrawer()">Done &#10003;</button>
+    </div>
+  </div>
+  <div class="order-list" id="list-m">
+    <div class="empty"><span class="empty-ico">&#127789;</span>Tap items to start</div>
+  </div>
+  <div class="totals-box">
+    <div class="t-row"><span>Items</span><span id="qty-m">0 pcs</span></div>
+    <div class="t-row grand"><span>TOTAL</span><span id="tot-m">P0.00</span></div>
+  </div>
+  <div class="pay-box" id="pay-m"></div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="overlay" id="rcpt-overlay">
+  <div class="rcpt-wrap">
+    <div class="rcpt-top">
+      <div class="rcpt-logo">U/U</div>
+      <div class="rcpt-brand">BITES &amp; DELIGHTS</div>
+      <div class="rcpt-sub" id="r-dt"></div>
+      <div class="rcpt-sub" id="r-on"></div>
+    </div>
+    <div id="r-items"></div>
+    <hr class="rcpt-div">
+    <div class="rcpt-total"><span>TOTAL</span><span id="r-tot"></span></div>
+    <div class="rcpt-row" id="r-cash-row"><span>Cash</span><span id="r-cash"></span></div>
+    <div class="rcpt-change" id="r-chg-row"><span>Change</span><span id="r-chg"></span></div>
+    <div class="rcpt-row" id="r-pay-row" style="display:none"><span>Payment</span><span id="r-pay" style="color:var(--teal);font-weight:700"></span></div>
+    <div class="rcpt-foot">&#11088; Salamat sa inyong order! &#11088;<br>Follow us: @uueverythingnice</div>
+    <div class="rcpt-acts">
+      <button class="rcpt-btn rp" id="btn-print">&#128424; Print</button>
+      <button class="rcpt-btn rn" id="btn-new">&#127789; New Order</button>
+    </div>
+  </div>
+</div>
+
+<!-- SALES LOG MODAL -->
+<div class="overlay" id="sales-overlay">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-title">&#128200; SALES LOG</div>
+      <button class="m-close" onclick="document.getElementById('sales-overlay').classList.remove('show')">&#10005;</button>
+    </div>
+    <div class="sum-grid" id="sum-grid"></div>
+    <div>
+      <button class="act-btn teal" id="btn-copy">&#128203; Copy (Excel)</button>
+      <button class="act-btn r-out" id="btn-clr-sales">&#128465; Clear</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="stbl">
+        <thead><tr><th>#</th><th>Time</th><th>Pay</th><th>Items</th><th>Total</th><th>Cash</th><th>Chg</th><th></th></tr></thead>
+        <tbody id="sales-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- EOD MODAL -->
+<div class="overlay" id="eod-overlay">
+  <div class="eod-wrap">
+    <div class="eod-hdr">
+      <div class="eod-logo">U/U</div>
+      <div class="eod-sub">BITES &amp; DELIGHTS</div>
+      <div class="eod-sub">&#9733; END-OF-DAY REPORT &#9733;</div>
+      <div class="eod-dt" id="eod-dt"></div>
+    </div>
+    <div class="eod-kpi" id="eod-kpi"></div>
+    <div class="eod-sec">&#127942; TOP SELLERS</div>
+    <table class="etbl"><thead><tr><th>Rank</th><th>Item</th><th>Qty</th><th>Revenue</th></tr></thead><tbody id="eod-bs"></tbody></table>
+    <div class="eod-sec">&#128203; ORDERS</div>
+    <div style="overflow-x:auto"><table class="etbl"><thead><tr><th>Order</th><th>Time</th><th>Pay</th><th>Items</th><th>Total</th></tr></thead><tbody id="eod-ord"></tbody></table></div>
+    <div class="eod-sec">&#128181; CASH RECON</div>
+    <table class="etbl" style="max-width:320px"><tbody id="eod-cash"></tbody></table>
+    <div class="eod-sec">&#128242; PAYMENT BREAKDOWN</div>
+    <table class="etbl" style="max-width:320px"><thead><tr><th>Method</th><th>Orders</th><th>Total</th></tr></thead><tbody id="eod-pm"></tbody></table>
+    <div class="eod-ftr">&#11088; U/U Bites &amp; Delights | @uueverythingnice<br>Generated: <span id="eod-gen"></span></div>
+    <div class="eod-acts">
+      <button class="eod-btn ep" onclick="printEOD()">&#128424; Print</button>
+      <button class="eod-btn ec" onclick="document.getElementById('eod-overlay').classList.remove('show')">&#10005; Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MENU=[
+  {cat:'hotdogs',label:'Hotdogs',icon:'&#127789;',items:[
+    {name:'Hotdog on Stick',price:39,emoji:'&#127789;',desc:"Classic hotdog lang to'!"},
+    {name:'Hotdog in a Bun',price:59,emoji:'&#127789;',desc:'The usual hotdog sandwich'},
+    {name:'Hotdog Cheesy Bun',price:69,emoji:'&#129472;',desc:'Double trouble cheesy sandwich'},
+    {name:'Hotdog Dirty Bun',price:79,emoji:'&#129354;',desc:'Messy & dirty veggie sandwich'},
+  ]},
+  {cat:'hungarian',label:'Hungarian',icon:'&#129385;',items:[
+    {name:'Hungarian on Stick',price:59,emoji:'&#129385;',desc:'Simple, loyal... pero di boring'},
+    {name:'Hungarian in a Bun',price:79,emoji:'&#129386;',desc:'The hungry sandwich'},
+    {name:'Hungarian Cheesy Bun',price:89,emoji:'&#129472;',desc:'All-time fave, simple pero satisfying'},
+    {name:'Hungarian Dirty Bun',price:99,emoji:'&#128293;',desc:'The ultimate indulgence, messy pero sulit'},
+  ]},
+  {cat:'feast',label:'Street Feast',icon:'&#127881;',items:[
+    {name:'Classic OOTD',price:89,emoji:'&#11088;',desc:'1 Classic Sandwich Doggos + Fruit Drink'},
+    {name:'El Combo Solo',price:99,emoji:'&#129354;',desc:'2 Classic Hotdog or 1 Hungarian + Fruit Drink'},
+    {name:'All Dirty Doggos',price:109,emoji:'&#128165;',desc:'2 Dirty Doggos + Fruit Drink'},
+    {name:'Ghetto Dogs',price:159,emoji:'&#128081;',desc:'2 Any Doggos (Cheesy/Dirty) + 2 Fruit Drinks'},
+  ]},
+  {cat:'addons',label:'Add-ons',icon:'&#10133;',items:[
+    {name:'Cheese Sauce / Onion',price:10,emoji:'&#129476;',desc:'Extra flavor boost'},
+    {name:'Coleslaw / Dirty Sauce',price:15,emoji:'&#129367;',desc:'The saucy upgrade'},
+  ]},
+  {cat:'drinks',label:'Drinkables',icon:'&#127749;',items:[
+    {name:'Blue Lemonade',price:39,emoji:'&#128167;',desc:'Cool & refreshing'},
+    {name:'Red Iced Tea',price:39,emoji:'&#129381;',desc:'Sweet & cold'},
+    {name:"Sago't Gulaman",price:39,emoji:'&#129748;',desc:'Classic Pinoy thirst-quencher'},
+  ]},
+];
+
+let cart=[];
+let orderNum=parseInt(localStorage.getItem('uu_ord')||'1');
+let sales=JSON.parse(localStorage.getItem('uu_sales')||'[]');
+let cat='all', payMethod='Cash', cashAmt=0, lastRcpt=null;
+
+// ── CLOCK ──
+setInterval(()=>{
+  document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+},1000);
+
+// ── DRAWER ──
+function openDrawer(){
+  document.getElementById('draw-bg').classList.add('show');
+  const d=document.getElementById('drawer');
+  d.style.display='flex';
+  requestAnimationFrame(()=>d.classList.add('open'));
+}
+function closeDrawer(){
+  document.getElementById('draw-bg').classList.remove('show');
+  const d=document.getElementById('drawer');
+  d.classList.remove('open');
+  setTimeout(()=>{if(!d.classList.contains('open'))d.style.display='none';},300);
+}
+
+// ── TABS ──
+function buildTabs(){
+  const el=document.getElementById('tabs');
+  el.innerHTML='';
+  [{cat:'all',label:'All',icon:'&#127374;'},...MENU].forEach(c=>{
+    const b=document.createElement('button');
+    b.className='tab'+(c.cat===cat?' active':'');
+    b.innerHTML=c.icon+' '+c.label;
+    b.onclick=()=>{cat=c.cat;buildTabs();buildMenu();};
+    el.appendChild(b);
+  });
+  // Sales log
+  const s=document.createElement('button');s.className='tab teal-tab';
+  s.innerHTML='&#128200; Sales';s.onclick=openSales;el.appendChild(s);
+  // EOD
+  const e=document.createElement('button');e.className='tab red-tab';
+  e.innerHTML='&#128196; EOD';e.onclick=openEOD;el.appendChild(e);
+}
+
+// ── MENU ──
+function buildMenu(){
+  const area=document.getElementById('menu-area');area.innerHTML='';
+  (cat==='all'?MENU:MENU.filter(c=>c.cat===cat)).forEach(sec=>{
+    const t=document.createElement('div');t.className='sec-title';
+    t.innerHTML=sec.icon+' '+sec.label.toUpperCase();area.appendChild(t);
+    const g=document.createElement('div');g.className='grid';
+    sec.items.forEach(item=>{
+      const c=document.createElement('div');c.className='card';
+      c.innerHTML='<span class="card-emo">'+item.emoji+'</span>'+
+        '<div class="card-name">'+item.name+'</div>'+
+        '<div class="card-desc">'+item.desc+'</div>'+
+        '<div class="card-price">P'+item.price+'.00</div>';
+      c.onclick=()=>addItem(item);
+      g.appendChild(c);
+    });
+    area.appendChild(g);
+  });
+}
+
+// ── ADD ITEM ──
+function addItem(item){
+  const ex=cart.find(i=>i.name===item.name);
+  if(ex)ex.qty++;
+  else cart.push({...item,qty:1});
+  render();
+  showToast(item.emoji+' '+item.name+' added');
+}
+
+// ── RENDER ORDER (both panels) ──
+function render(){
+  ['d','m'].forEach(id=>{
+    const el=document.getElementById('list-'+id);
+    if(!el)return;
+    el.innerHTML='';
+    if(!cart.length){
+      el.innerHTML='<div class="empty"><span class="empty-ico">&#127789;</span>Tap items to start</div>';
+    } else {
+      cart.forEach((item,i)=>{
+        const r=document.createElement('div');r.className='o-row';
+        r.innerHTML=
+          '<div class="o-name">'+item.emoji+' '+item.name+
+            '<small>P'+item.price+'.00 each</small></div>'+
+          '<div class="qty-wrap">'+
+            '<button class="q-btn minus" data-i="'+i+'" data-d="-1">&#8722;</button>'+
+            '<span class="q-num">'+item.qty+'</span>'+
+            '<button class="q-btn plus" data-i="'+i+'" data-d="1">+</button>'+
+          '</div>'+
+          '<div class="o-total">P'+(item.price*item.qty).toFixed(2)+'</div>';
+        el.appendChild(r);
+      });
+      el.querySelectorAll('.q-btn').forEach(b=>{
+        b.onclick=()=>{
+          const i=parseInt(b.dataset.i),d=parseInt(b.dataset.d);
+          cart[i].qty+=d;
+          if(cart[i].qty<=0)cart.splice(i,1);
+          render();
+        };
+      });
+    }
+  });
+  updateTotals();
+}
+
+// ── TOTALS ──
+function getTotal(){return cart.reduce((s,i)=>s+i.price*i.qty,0);}
+
+function updateTotals(){
+  const total=getTotal(),qty=cart.reduce((s,i)=>s+i.qty,0);
+  const ordLabel='Order #'+String(orderNum).padStart(3,'0');
+  ['d','m'].forEach(id=>{
+    const g=document.getElementById('tot-'+id);
+    const q=document.getElementById('qty-'+id);
+    const c=document.getElementById('cnt-'+id);
+    const o=document.getElementById('onum-'+id);
+    if(g)g.textContent='P'+total.toFixed(2);
+    if(q)q.textContent=qty+' pcs';
+    if(c)c.textContent=cart.length;
+    if(o)o.textContent=ordLabel;
+  });
+  // mobile bar
+  const mb=document.getElementById('mob-cnt'),mt=document.getElementById('mob-tot');
+  if(mb)mb.textContent=cart.length;
+  if(mt)mt.textContent='P'+total.toFixed(2);
+  updateChange();
+}
+
+// ── CHANGE ──
+function updateChange(){
+  const total=getTotal(),isCash=payMethod==='Cash';
+  const change=isCash?cashAmt-total:0;
+  document.querySelectorAll('.chg-val').forEach(el=>{
+    el.textContent='P'+Math.abs(change).toFixed(2);
+    el.className='chg-val'+(isCash&&change<0?' neg':'');
+  });
+  document.querySelectorAll('.btn-charge').forEach(btn=>{
+    btn.disabled=cart.length===0||(isCash&&cashAmt<total);
+  });
+}
+
+// ── CLEAR ORDER ──
+function doClear(){
+  if(!cart.length)return;
+  if(!confirm('Clear this order?'))return;
+  cart=[];cashAmt=0;
+  document.querySelectorAll('.cash-in').forEach(el=>el.value='');
+  render();
+}
+
+// ── PAYMENT UI ──
+function buildPayUI(panelId){
+  const sec=document.getElementById(panelId);
+  if(!sec)return;
+  const isCash=payMethod==='Cash';
+  sec.innerHTML=`
+    <div class="pay-lbl">Payment Method</div>
+    <div class="pay-methods">
+      <button class="pay-btn${payMethod==='Cash'?' sel':''}" data-m="Cash">&#128181; Cash</button>
+      <button class="pay-btn${payMethod==='GCash'?' sel':''}" data-m="GCash">&#128242; GCash</button>
+      <button class="pay-btn${payMethod==='Maya'?' sel':''}" data-m="Maya">&#129717; Maya</button>
+      <button class="pay-btn${payMethod==='Bank Transfer'?' sel':''}" data-m="Bank Transfer">&#127968; Bank</button>
+    </div>
+    <div id="cash-wrap-${panelId}" class="${isCash?'':'hidden'}">
+      <div class="cash-row"><label>Cash P</label>
+        <input class="cash-in" type="number" placeholder="0" min="0" inputmode="numeric" value="${cashAmt||''}">
+      </div>
+      <div class="qc-row" id="qc-${panelId}"></div>
+      <div class="chg-box">
+        <span class="chg-lbl">CHANGE</span>
+        <span class="chg-val">P0.00</span>
+      </div>
+    </div>
+    <div id="dig-wrap-${panelId}" class="${!isCash?'dig-note':'hidden'}">
+      ${!isCash?'<strong>'+payMethod+'</strong>Confirm payment received before charging.':''}
+    </div>
+    <button class="btn-charge" disabled>CHARGE ORDER &#9654;</button>`;
+
+  // Quick cash
+  const qc=document.getElementById('qc-'+panelId);
+  [50,100,200,500,1000].forEach(amt=>{
+    const b=document.createElement('button');b.className='qc';
+    b.textContent=amt>=1000?'P1,000':'P'+amt;
+    b.onclick=()=>{
+      cashAmt=amt;
+      document.querySelectorAll('.cash-in').forEach(el=>el.value=amt);
+      updateChange();
+    };
+    qc.appendChild(b);
+  });
+  const eb=document.createElement('button');eb.className='qc';eb.textContent='Exact';
+  eb.onclick=()=>{
+    cashAmt=getTotal();
+    document.querySelectorAll('.cash-in').forEach(el=>el.value=cashAmt.toFixed(2));
+    updateChange();
+  };
+  qc.appendChild(eb);
+
+  // Pay method toggle
+  sec.querySelectorAll('.pay-btn').forEach(btn=>{
+    btn.onclick=()=>{
+      payMethod=btn.dataset.m;cashAmt=0;
+      buildPayUI('pay-d');buildPayUI('pay-m');
+      wireButtons();updateChange();
+    };
+  });
+
+  // Cash input — sync both panels
+  sec.querySelector('.cash-in').addEventListener('input',function(){
+    cashAmt=parseFloat(this.value)||0;
+    document.querySelectorAll('.cash-in').forEach(el=>{if(el!==this)el.value=this.value;});
+    updateChange();
+  });
+
+  // Charge button
+  sec.querySelector('.btn-charge').addEventListener('click',doCharge);
+}
+
+// ── WIRE CLEAR BUTTONS (called after DOM ready and after redraws) ──
+function wireButtons(){
+  const cd=document.getElementById('clear-d');
+  const cm=document.getElementById('clear-m');
+  if(cd){cd.onclick=null;cd.addEventListener('click',doClear);}
+  if(cm){cm.onclick=null;cm.addEventListener('click',doClear);}
+}
+
+// ── CHARGE ──
+function doCharge(){
+  const total=getTotal(),isCash=payMethod==='Cash';
+  const cash=isCash?cashAmt:total;
+  const change=isCash?cash-total:0;
+  const now=new Date();
+  const entry={
+    num:orderNum,
+    datetime:now.toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'}),
+    time:now.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}),
+    items:cart.map(i=>i.qty+'x '+i.name).join(', '),
+    itemsArr:cart.map(i=>({name:i.name,qty:i.qty,price:i.price,emoji:i.emoji})),
+    payMethod,total,cash,change
+  };
+  sales.push(entry);localStorage.setItem('uu_sales',JSON.stringify(sales));
+  lastRcpt=entry;
+  closeDrawer();
+  showReceipt(entry);
+}
+
+// ── RECEIPT MODAL ──
+function showReceipt(e){
+  const isCash=e.payMethod==='Cash';
+  document.getElementById('r-dt').textContent=e.datetime;
+  document.getElementById('r-on').textContent='Order #'+String(e.num).padStart(3,'0');
+  let h='';e.itemsArr.forEach(i=>{h+='<div class="rcpt-row"><span>'+i.emoji+' '+i.name+' x'+i.qty+'</span><span>P'+(i.price*i.qty).toFixed(2)+'</span></div>';});
+  document.getElementById('r-items').innerHTML=h;
+  document.getElementById('r-tot').textContent='P'+e.total.toFixed(2);
+  document.getElementById('r-cash-row').style.display=isCash?'flex':'none';
+  document.getElementById('r-chg-row').style.display=isCash?'flex':'none';
+  document.getElementById('r-pay-row').style.display=isCash?'none':'flex';
+  if(isCash){
+    document.getElementById('r-cash').textContent='P'+e.cash.toFixed(2);
+    document.getElementById('r-chg').textContent='P'+e.change.toFixed(2);
+  } else {
+    document.getElementById('r-pay').textContent=e.payMethod;
+  }
+  document.getElementById('rcpt-overlay').classList.add('show');
+}
+
+// ── PRINT RECEIPT ──
+function buildPrintReceipt(e){
+  const isCash=e.payMethod==='Cash';
+  let ih='';e.itemsArr.forEach(i=>{ih+=`<div class="pr"><span>${i.name} x${i.qty}</span><span>P${(i.price*i.qty).toFixed(2)}</span></div>`;});
+  const ph=isCash
+    ?`<div class="pp"><span>Cash</span><span>P${e.cash.toFixed(2)}</span></div><div class="pp"><span>Change</span><span>P${e.change.toFixed(2)}</span></div>`
+    :`<div class="pp"><span>Payment</span><span>${e.payMethod}</span></div>`;
+  document.getElementById('pra').innerHTML=`
+    <span class="pl">U/U</span><span class="pb">BITES &amp; DELIGHTS</span>
+    <span class="ps">${e.datetime}</span><span class="ps">Order #${String(e.num).padStart(3,'0')}</span>
+    <hr class="pd">${ih}
+    <div class="pt"><span>TOTAL</span><span>P${e.total.toFixed(2)}</span></div>
+    ${ph}<span class="pf">&#9733; Salamat sa inyong order! &#9733;<br>Follow us: @uueverythingnice</span>`;
+}
+
+document.getElementById('btn-print').onclick=()=>{
+  if(!lastRcpt)return;
+  buildPrintReceipt(lastRcpt);
+  document.body.classList.add('pr-receipt');
+  window.print();
+  setTimeout(()=>document.body.classList.remove('pr-receipt'),600);
+};
+
+document.getElementById('btn-new').onclick=()=>{
+  orderNum++;localStorage.setItem('uu_ord',orderNum);
+  cart=[];cashAmt=0;lastRcpt=null;
+  document.getElementById('rcpt-overlay').classList.remove('show');
+  buildPayUI('pay-d');buildPayUI('pay-m');
+  wireButtons();render();showToast('New order started!');
+};
+
+// ── SALES LOG ──
+function openSales(){
+  const tot=sales.reduce((s,e)=>s+e.total,0);
+  const n=sales.length,avg=n?tot/n:0;
+  document.getElementById('sum-grid').innerHTML=
+    sumCard('Total Sales','P'+tot.toFixed(2))+
+    sumCard('Orders',''+n)+
+    sumCard('Avg Order','P'+avg.toFixed(2));
+  const tbody=document.getElementById('sales-body');
+  if(!n){tbody.innerHTML='<tr><td colspan="8" class="no-data">No sales yet</td></tr>';}
+  else{
+    tbody.innerHTML='';
+    sales.forEach((e,idx)=>{
+      const ic=e.payMethod==='Cash'||!e.payMethod;
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td><strong>#'+String(e.num).padStart(3,'0')+'</strong></td>'+
+        '<td>'+e.time+'</td>'+
+        '<td><span class="pay-badge">'+(e.payMethod||'Cash')+'</span></td>'+
+        '<td style="max-width:150px;word-break:break-word;font-size:10px">'+e.items+'</td>'+
+        '<td><strong>P'+e.total.toFixed(2)+'</strong></td>'+
+        '<td>'+(ic?'P'+e.cash.toFixed(2):'—')+'</td>'+
+        '<td>'+(ic?'P'+e.change.toFixed(2):'—')+'</td>'+
+        '<td><button onclick="reprintLog('+idx+')" style="background:var(--tl);border:1.5px solid var(--tm);color:var(--teal);border-radius:7px;padding:3px 7px;font-family:\'Fredoka One\',cursive;font-size:10px;cursor:pointer;white-space:nowrap">&#128424;</button></td>';
+      tbody.appendChild(tr);
+    });
+    const tfr=document.createElement('tr');tfr.style.background='var(--tl)';
+    tfr.innerHTML='<td colspan="4" style="font-weight:700;font-family:\'Fredoka One\',cursive;font-size:11px">TOTAL ('+n+' orders)</td>'+
+      '<td style="font-weight:700;color:var(--red);font-family:\'Bangers\',cursive;font-size:14px">P'+tot.toFixed(2)+'</td><td></td><td></td><td></td>';
+    tbody.appendChild(tfr);
+  }
+  document.getElementById('sales-overlay').classList.add('show');
+}
+
+function reprintLog(idx){
+  const e=sales[idx];if(!e)return;
+  if(!e.itemsArr||!e.itemsArr.length){lastRcpt=e;showReceipt(e);document.getElementById('sales-overlay').classList.remove('show');return;}
+  buildPrintReceipt(e);
+  document.body.classList.add('pr-receipt');window.print();
+  setTimeout(()=>document.body.classList.remove('pr-receipt'),600);
+}
+
+document.getElementById('btn-copy').onclick=()=>{
+  if(!sales.length){showToast('No sales to copy!');return;}
+  let csv='Order\tTime\tPayment\tItems\tTotal\tCash\tChange\n';
+  sales.forEach(e=>{
+    const ic=e.payMethod==='Cash'||!e.payMethod;
+    csv+='#'+String(e.num).padStart(3,'0')+'\t'+e.datetime+'\t'+(e.payMethod||'Cash')+'\t'+e.items+'\t'+e.total.toFixed(2)+'\t'+(ic?e.cash.toFixed(2):'')+'\t'+(ic?e.change.toFixed(2):'')+'\n';
+  });
+  navigator.clipboard.writeText(csv).catch(()=>{const ta=document.createElement('textarea');ta.value=csv;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);});
+  showToast('Copied! Paste into Excel');
+};
+
+document.getElementById('btn-clr-sales').onclick=()=>{
+  if(!sales.length)return;
+  if(confirm('Clear all sales records?')){sales=[];localStorage.setItem('uu_sales',JSON.stringify(sales));openSales();showToast('Sales log cleared');}
+};
+
+// ── EOD ──
+function openEOD(){
+  const now=new Date();
+  document.getElementById('eod-dt').textContent=now.toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('eod-gen').textContent=now.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+  const tot=sales.reduce((s,e)=>s+e.total,0),n=sales.length,avg=n?tot/n:0;
+  const cashE=sales.filter(e=>e.payMethod==='Cash'||!e.payMethod);
+  const totCash=cashE.reduce((s,e)=>s+e.cash,0),totChg=cashE.reduce((s,e)=>s+e.change,0);
+  const digTot=sales.filter(e=>e.payMethod&&e.payMethod!=='Cash').reduce((s,e)=>s+e.total,0);
+  document.getElementById('eod-kpi').innerHTML=
+    eKpi('Gross Sales','P'+tot.toFixed(2))+eKpi('Orders',''+n)+
+    eKpi('Avg/Order','P'+avg.toFixed(2))+eKpi('Digital','P'+digTot.toFixed(2));
+  // best sellers
+  const im={};sales.forEach(e=>(e.itemsArr||[]).forEach(it=>{if(!im[it.name])im[it.name]={q:0,r:0};im[it.name].q+=it.qty;im[it.name].r+=it.qty*it.price;}));
+  const sorted=Object.entries(im).sort((a,b)=>b[1].q-a[1].q);
+  const bsEl=document.getElementById('eod-bs');
+  if(!sorted.length){bsEl.innerHTML='<tr><td colspan="4" style="text-align:center;color:#bbb;padding:10px">No sales</td></tr>';}
+  else{
+    bsEl.innerHTML='';
+    sorted.forEach(([name,d],i)=>{
+      const tr=document.createElement('tr'),t=i===0?' class="top1"':'';
+      tr.innerHTML='<td'+t+'>'+(i===0?'&#127942; #1':'#'+(i+1))+'</td><td'+t+'>'+name+'</td><td'+t+' style="text-align:center">'+d.q+'</td><td'+t+'>P'+d.r.toFixed(2)+'</td>';
+      bsEl.appendChild(tr);
+    });
+    const tr=document.createElement('tr');tr.className='tr';
+    tr.innerHTML='<td colspan="2" style="font-family:\'Fredoka One\',cursive">TOTAL</td><td style="text-align:center">'+sorted.reduce((s,[,d])=>s+d.q,0)+'</td><td>P'+tot.toFixed(2)+'</td>';
+    bsEl.appendChild(tr);
+  }
+  // orders
+  const oEl=document.getElementById('eod-ord');
+  if(!sales.length){oEl.innerHTML='<tr><td colspan="5" style="text-align:center;color:#bbb;padding:10px">No orders</td></tr>';}
+  else{
+    oEl.innerHTML='';
+    sales.forEach(e=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>#'+String(e.num).padStart(3,'0')+'</td><td>'+e.time+'</td><td>'+(e.payMethod||'Cash')+'</td><td style="font-size:9px;word-break:break-word;max-width:140px">'+e.items+'</td><td><strong>P'+e.total.toFixed(2)+'</strong></td>';
+      oEl.appendChild(tr);
+    });
+    const tr=document.createElement('tr');tr.className='tr';
+    tr.innerHTML='<td colspan="4" style="font-family:\'Fredoka One\',cursive">TOTAL ('+n+')</td><td>P'+tot.toFixed(2)+'</td>';
+    oEl.appendChild(tr);
+  }
+  // cash recon
+  const cashSales=cashE.reduce((s,e)=>s+e.total,0);
+  document.getElementById('eod-cash').innerHTML=
+    eCrow('Total Orders',n)+eCrow('Gross Sales','P'+tot.toFixed(2))+
+    eCrow('Cash Transactions','P'+cashSales.toFixed(2))+eCrow('Total Cash Received','P'+totCash.toFixed(2))+
+    eCrow('Total Change Given','P'+totChg.toFixed(2))+eCrow('Net Cash','P'+cashSales.toFixed(2),true);
+  // pay breakdown
+  const pm={};sales.forEach(e=>{const m=e.payMethod||'Cash';if(!pm[m])pm[m]={o:0,t:0};pm[m].o++;pm[m].t+=e.total;});
+  const pmEl=document.getElementById('eod-pm');
+  if(!Object.keys(pm).length){pmEl.innerHTML='<tr><td colspan="3" style="text-align:center;color:#bbb;padding:10px">No data</td></tr>';}
+  else{
+    pmEl.innerHTML='';
+    Object.entries(pm).forEach(([m,d])=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td><strong>'+m+'</strong></td><td style="text-align:center">'+d.o+'</td><td>P'+d.t.toFixed(2)+'</td>';
+      pmEl.appendChild(tr);
+    });
+    const tr=document.createElement('tr');tr.className='tr';
+    tr.innerHTML='<td style="font-family:\'Fredoka One\',cursive">TOTAL</td><td style="text-align:center">'+n+'</td><td>P'+tot.toFixed(2)+'</td>';
+    pmEl.appendChild(tr);
+  }
+  document.getElementById('eod-overlay').classList.add('show');
+}
+function printEOD(){document.body.classList.add('pr-eod');window.print();setTimeout(()=>document.body.classList.remove('pr-eod'),600);}
+
+// ── HELPERS ──
+function sumCard(l,v){return '<div class="sum-card"><div class="sum-lbl">'+l+'</div><div class="sum-val">'+v+'</div></div>';}
+function eKpi(l,v){return '<div class="eod-kc"><div class="eod-kl">'+l+'</div><div class="eod-kv">'+v+'</div></div>';}
+function eCrow(l,v,b){const s=b?' style="border-top:2px solid var(--teal);font-weight:900;background:var(--tl)"':'';return '<tr><td'+s+' style="color:#555">'+l+'</td><td'+s+' style="text-align:right">'+v+'</td></tr>';}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2000);}
+
+// ── INIT ──
+buildTabs();
+buildMenu();
+buildPayUI('pay-d');
+buildPayUI('pay-m');
+wireButtons();
+render();
+updateTotals();
+</script>
+</body>
+</html>
